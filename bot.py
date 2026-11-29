@@ -161,6 +161,13 @@ class RpaBot:
                 self._login()
                 self._navigate_to_import_menu()
 
+                # Si una corrida anterior falló o se detuvo manualmente antes de que
+                # Siesa consumiera el .PE0, el archivo queda residual en trm. Si se deja
+                # ahí, puede confundirse con el pedido de esta corrida (número distinto)
+                # y Siesa no logra limpiarlo. Se borra todo rastro de .PE0 antes de
+                # empezar a importar para garantizar que solo se procese el pedido actual.
+                self._cleanup_stale_pe0_files()
+
                 for order in pending_orders:
                     self._process_order(order)
 
@@ -236,7 +243,14 @@ class RpaBot:
             self._log(f"Siesa consumió el archivo {order.file_name} desde trm")
             self.run_summary["files_consumed_by_siesa"].append(order.file_name)
         else:
-            self._log(f"Siesa no consumió el archivo {order.file_name}; sigue en trm")
+            self._log(
+                f"Siesa no consumió el archivo {order.file_name}; se borra de trm "
+                "para que no quede residual para el siguiente pedido"
+            )
+            try:
+                target_path.unlink()
+            except OSError as exc:
+                self._log(f"No se pudo borrar {target_path} tras no ser consumido: {exc}")
 
         if new_p99_files:
             error_result = self._handle_p99_files(order, new_p99_files)
@@ -836,6 +850,22 @@ class RpaBot:
         time.sleep(1)
         self._hotkey("alt", "f4")
         time.sleep(2)
+
+    def _cleanup_stale_pe0_files(self) -> None:
+        removed = []
+
+        for path in SIESA_PEDIDOS_PATH.glob("*.PE0"):
+            try:
+                path.unlink()
+                removed.append(path.name)
+            except OSError as exc:
+                self._log(f"No se pudo borrar el archivo residual {path}: {exc}")
+
+        if removed:
+            self._log(
+                "Se borraron archivos .PE0 residuales en trm antes de importar: "
+                + ", ".join(removed)
+            )
 
     def _snapshot_p99_files(self) -> dict[Path, tuple[int, int]]:
         snapshot: dict[Path, tuple[int, int]] = {}
