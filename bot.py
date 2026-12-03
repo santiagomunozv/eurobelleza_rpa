@@ -380,7 +380,10 @@ class RpaBot:
 
         if not self._document_type_selected:
             for key in IMPORT_SEQUENCE_DOCUMENT_TYPE:
-                self._press_key(key)
+                if len(key) > 1 and key.lower() not in {"enter", "tab", "f2", "f10"}:
+                    self._write_text(key)
+                else:
+                    self._press_key(key)
                 time.sleep(MENU_STEP_WAIT_SECONDS)
             self._document_type_selected = True
 

@@ -33,7 +33,7 @@ SIESA_RESET_WINDOW_LAYOUT = True
 MENU_SEQUENCE = ["c", "v", "d", "p", "v"]
 # Selección del tipo de documento (PV). Solo se necesita una vez por sesión/login en Siesa:
 # una vez elegido PV, se mantiene para los siguientes pedidos importados en la misma sesión.
-IMPORT_SEQUENCE_DOCUMENT_TYPE = ["f2", "down", "enter"]
+IMPORT_SEQUENCE_DOCUMENT_TYPE = ["f2", "f2", "PV", "enter", "enter"]
 IMPORT_SEQUENCE_PREFIX = ["enter", "enter", "enter", "enter", "enter", "enter", "enter", "f2"]
 IMPORT_SEQUENCE_SUFFIX = ["enter", "1", "1", "D", "99", "0", "S", "enter", "f10"]
 
